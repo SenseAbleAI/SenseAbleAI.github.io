@@ -29,7 +29,8 @@ const Button: React.FC<ButtonProps> = ({
     lg: 'px-6 py-3 text-lg',
   };
 
-  const disabledClasses = 'disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-gray-300';
+  // bg-none clears the primary gradient so the disabled label stays legible.
+  const disabledClasses = 'disabled:bg-none disabled:bg-slate-200 disabled:text-slate-600 disabled:shadow-none disabled:cursor-not-allowed disabled:hover:shadow-none';
 
   return (
     <button

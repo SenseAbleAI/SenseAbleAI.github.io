@@ -32,8 +32,8 @@ const LandingPage: React.FC = () => {
             Static walkthrough only. No live text generation.
           </h2>
           <p className="mt-2 leading-relaxed text-slate-100">
-            Our organization’s GPU policy does not allow continuous public model hosting.
-            In addition to the video, you can explore four examples prepared for simulated reader profiles.
+            Due to our organization’s policy of not running GPUs continuously, we provide this static walkthrough alongside the video.
+            You can explore four examples prepared for simulated reader profiles.
             The tags and rewrites are precomputed. You cannot submit your own text here.
           </p>
           <p className="mt-2 text-sm text-slate-300">

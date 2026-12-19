@@ -7,6 +7,29 @@ import { AccessibilityNeed, ReadingLevel, ComplexityLevel } from '../../types';
 import { getColorPalette } from '../../utils/colorPalettes';
 import Button from '../Common/Button';
 import AboutProject from '../Common/AboutProject';
+import exampleTextsData from '../../mocks/exampleTexts.json';
+
+// Tailwind class names must be literal strings to survive purging.
+const personaStyles: Record<string, { avatar: string; pill: string }> = {
+  arun: { avatar: 'from-indigo-500 to-blue-600', pill: 'bg-indigo-400/15 text-indigo-100 ring-1 ring-indigo-300/30' },
+  maria: { avatar: 'from-rose-500 to-pink-600', pill: 'bg-rose-400/15 text-rose-100 ring-1 ring-rose-300/30' },
+  sruti: { avatar: 'from-violet-500 to-purple-600', pill: 'bg-violet-400/15 text-violet-100 ring-1 ring-violet-300/30' },
+  george: { avatar: 'from-cyan-500 to-teal-600', pill: 'bg-cyan-400/15 text-cyan-100 ring-1 ring-cyan-300/30' },
+};
+
+const countryLabels: Record<string, string> = { india: 'India', usa: 'United States', uk: 'United Kingdom' };
+
+const senseIcons: Record<string, string> = {
+  vision: 'M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+  hearing: 'M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z',
+  cognitive: 'M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25',
+};
+
+const passagePreview: Record<string, string> = Object.fromEntries(
+  (exampleTextsData.examples as Array<{ persona?: string; original_text?: string }>)
+    .filter((ex) => ex.persona && ex.original_text)
+    .map((ex) => [ex.persona as string, (ex.original_text as string).replace(/<[^>]+>/g, '').split(/(?<=[.!?])\s/)[0]]),
+);
 
 interface UserAccountFormProps {
   isLoginMode?: boolean;
@@ -358,69 +381,144 @@ const UserAccountForm: React.FC<UserAccountFormProps> = ({ isLoginMode = false }
       {isLoginMode ? (
         <div className="min-h-screen flex flex-col lg:flex-row">
           {IS_DEMO_MODE && (
-          <main className="w-full bg-gradient-to-br from-blue-50 via-indigo-50 to-blue-100 p-5 md:p-10 flex flex-col">
-            <div className="flex-1 flex items-center justify-center">
-              <form onSubmit={handleSubmit} className="max-w-3xl w-full">
-                <div className="mb-4 md:mb-6 lg:mb-8">
-                  <div className="flex items-center gap-2 mb-2 md:mb-3">
-                    <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold" style={{ color: '#1e3a8a' }}>
-                      SenseAble
-                    </h1>
-                    <button
-                      type="button"
-                      onClick={() => setShowAboutModal(true)}
-                      className="text-blue-600 hover:text-blue-700 transition-colors focus:outline-none"
-                      aria-label="About SenseAble"
-                      title="Learn more about SenseAble"
-                    >
-                      <svg className="w-6 h-6 md:w-7 md:h-7" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
-                      </svg>
-                    </button>
-                  </div>
-                  <p className="mb-4 text-base leading-relaxed text-slate-700">
-                    Static walkthrough only. Each simulated profile has a fixed passage and saved rewrites.
-                    No model runs here. The example profile is stored in this browser, not sent to a server.
-                  </p>
-                  <h2 className="text-base md:text-lg lg:text-xl font-semibold" style={{ color: '#1e3a8a' }}>
-                    Choose a simulated reader
-                  </h2>
-                </div>
-                
-                <div className="grid gap-4 sm:grid-cols-2 mb-6">
-                  {personas.map((persona) => (
+          <main className="relative min-h-screen w-full overflow-hidden bg-slate-950 text-slate-100">
+            <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+              <div className="absolute -top-32 -left-24 h-96 w-96 rounded-full bg-blue-600/25 blur-3xl" />
+              <div className="absolute top-1/3 -right-24 h-96 w-96 rounded-full bg-violet-600/25 blur-3xl" />
+              <div className="absolute bottom-0 left-1/3 h-80 w-80 rounded-full bg-indigo-500/15 blur-3xl" />
+            </div>
+
+            <form id="persona-form" onSubmit={handleSubmit} className="relative z-10 mx-auto flex min-h-screen max-w-5xl flex-col px-5 pb-32 pt-6 md:pt-8">
+              <nav className="flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={() => navigate('/')}
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-medium text-slate-300 hover:text-white"
+                >
+                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+                  </svg>
+                  Overview
+                </button>
+                <span className="bg-gradient-to-r from-sky-300 via-indigo-300 to-violet-300 bg-clip-text text-xl font-extrabold tracking-tight text-transparent">
+                  SenseAble
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowAboutModal(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-medium text-slate-300 hover:text-white"
+                >
+                  <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                  </svg>
+                  About
+                </button>
+              </nav>
+
+              <ol className="mx-auto mt-8 flex w-full max-w-xl items-center gap-2 text-xs font-medium sm:text-sm" aria-label="Walkthrough steps">
+                {['Choose a reader', 'Analyze phrases', 'Compare rewrites'].map((label, i) => (
+                  <li key={label} className="flex flex-1 items-center gap-2" aria-current={i === 0 ? 'step' : undefined}>
+                    <span className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full ${i === 0 ? 'bg-sky-400 text-slate-950' : 'border border-white/20 text-slate-300'}`}>
+                      {i + 1}
+                    </span>
+                    <span className={i === 0 ? 'text-white' : 'text-slate-400'}>{label}</span>
+                    {i < 2 && <span className="hidden h-px flex-1 bg-white/15 sm:block" aria-hidden="true" />}
+                  </li>
+                ))}
+              </ol>
+
+              <header className="mt-8 text-center">
+                <h1 className="text-3xl font-bold tracking-tight text-white md:text-4xl">Choose a simulated reader</h1>
+                <p className="mx-auto mt-3 max-w-2xl text-base leading-relaxed text-slate-300 md:text-lg">
+                  Each reader comes with a passage and saved SenseAble output. See which phrases are flagged for them and how the text is adapted.
+                </p>
+                <p className="mx-auto mt-4 inline-flex items-center gap-2 rounded-full border border-amber-300/40 bg-amber-400/10 px-4 py-1.5 text-sm text-amber-100">
+                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+                  </svg>
+                  Static walkthrough: precomputed examples, no model runs here
+                </p>
+              </header>
+
+              <div className="mt-8 grid gap-4 sm:grid-cols-2" role="group" aria-label="Simulated readers">
+                {personas.map((persona) => {
+                  const style = personaStyles[persona.id];
+                  const selected = selectedPersona === persona.id;
+                  return (
                     <button
                       key={persona.id}
                       type="button"
                       onClick={() => handlePersonaSelect(persona)}
                       disabled={loading}
-                      aria-pressed={selectedPersona === persona.id}
-                      className={`bg-white rounded-xl p-5 text-left transition-shadow hover:shadow-lg focus-visible:outline-2 focus-visible:outline-indigo-700 ${
-                        selectedPersona === persona.id
-                          ? 'ring-2 ring-indigo-700 shadow-lg'
-                          : 'ring-1 ring-slate-200'
+                      aria-pressed={selected}
+                      className={`group relative flex flex-col rounded-2xl border p-5 text-left transition-all focus-visible:outline-2 focus-visible:outline-sky-300 ${
+                        selected
+                          ? 'border-sky-400 bg-sky-400/10 shadow-lg shadow-sky-900/40'
+                          : 'border-white/10 bg-white/[0.04] hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[0.07]'
                       }`}
                     >
-                      <span className="flex flex-wrap items-center gap-2 text-lg font-semibold text-gray-900">
-                        {persona.name}
-                        <span className="rounded-full px-3 py-1 text-sm text-slate-800" style={{ backgroundColor: persona.bgColor }}>
-                          {persona.accessibilitySubOption}
+                      {selected && (
+                        <span className="absolute right-4 top-4 flex h-6 w-6 items-center justify-center rounded-full bg-sky-400 text-slate-950" aria-hidden="true">
+                          <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                          </svg>
+                        </span>
+                      )}
+                      <span className="flex items-center gap-3">
+                        <span className={`flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-lg font-bold text-white ${style.avatar}`} aria-hidden="true">
+                          {persona.name.charAt(0)}
+                        </span>
+                        <span>
+                          <span className="block text-lg font-semibold text-white">{persona.name}</span>
+                          <span className="block text-sm text-slate-400">
+                            {countryLabels[persona.country] || persona.country} · {persona.ageRange.replace('-', '–')}
+                          </span>
                         </span>
                       </span>
-                      <span className="mt-2 block text-sm leading-relaxed text-slate-700">{persona.description}</span>
+                      <span className={`mt-4 inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium ${style.pill}`}>
+                        <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
+                          <path strokeLinecap="round" strokeLinejoin="round" d={senseIcons[persona.accessibilityCategory]} />
+                        </svg>
+                        {persona.accessibilitySubOption}
+                      </span>
+                      <span className="mt-3 block text-sm leading-relaxed text-slate-300">{persona.description}</span>
+                      {passagePreview[persona.id] && (
+                        <span className="mt-4 block border-l-2 border-white/15 pl-3 text-sm italic leading-relaxed text-slate-400 line-clamp-2">
+                          “{passagePreview[persona.id]}”
+                        </span>
+                      )}
                     </button>
-                  ))}
-                </div>
-                {error && <p role="alert" className="mb-3 text-red-800">{error}</p>}
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <button type="button" onClick={() => navigate('/')} className="font-medium text-indigo-800 underline">
-                    Back to overview
-                  </button>
-                  <Button type="submit" disabled={loading || !isFormValid()}>
-                    {loading ? 'Opening...' : selectedPersona ? `Open ${formData.name}'s example` : 'Select a reader to continue'}
-                  </Button>
-                </div>
-              </form>
+                  );
+                })}
+              </div>
+              {error && <p role="alert" className="mt-4 text-center text-red-300">{error}</p>}
+            </form>
+
+            <div className="fixed inset-x-0 bottom-0 z-20 border-t border-white/10 bg-slate-950/90 backdrop-blur">
+              <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-4">
+                <p className="text-sm text-slate-300" aria-live="polite">
+                  {selectedPersona
+                    ? <>Selected: <span className="font-semibold text-white">{formData.name}</span> · {formData.accessibilitySubOption}</>
+                    : 'Select one of the four readers above to continue.'}
+                </p>
+                <button
+                  type="submit"
+                  form="persona-form"
+                  disabled={loading || !isFormValid()}
+                  className={`inline-flex items-center gap-2 rounded-xl px-6 py-3 text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 ${
+                    selectedPersona && !loading
+                      ? 'bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-lg shadow-indigo-900/40 hover:from-sky-400 hover:to-indigo-400'
+                      : 'cursor-not-allowed border border-white/20 bg-white/10 text-slate-200'
+                  }`}
+                >
+                  {loading ? 'Opening…' : selectedPersona ? `Open ${formData.name}'s example` : 'Select a reader to continue'}
+                  {selectedPersona && !loading && (
+                    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                    </svg>
+                  )}
+                </button>
+              </div>
             </div>
 
             {/* About Modal */}
