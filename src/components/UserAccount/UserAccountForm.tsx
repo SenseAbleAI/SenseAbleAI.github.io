@@ -22,7 +22,6 @@ interface Persona {
   accessibilityCategory: string;
   accessibilitySubOption: string;
   additionalSupport: string;
-  color: string;
   bgColor: string;
   description: string;
 }
@@ -66,7 +65,6 @@ const UserAccountForm: React.FC<UserAccountFormProps> = ({ isLoginMode = false }
       accessibilityCategory: 'vision',
       accessibilitySubOption: 'Colorblind',
       additionalSupport: 'I\'d prefer examples with Indian context',
-      color: '#6366f1',
       bgColor: '#e0e7ff',
       description: 'Arun is a young professional from India. He is colorblind, so he benefits from clear, color-safe visuals. He prefers examples with Indian context.',
     },
@@ -80,7 +78,6 @@ const UserAccountForm: React.FC<UserAccountFormProps> = ({ isLoginMode = false }
       accessibilityCategory: 'cognitive',
       accessibilitySubOption: 'Dyslexia',
       additionalSupport: 'I love knowing about other cultures',
-      color: '#ec4899',
       bgColor: '#fce7f3',
       description: 'Maria is a mid-career professional from the U.S. She has dyslexia and finds clear, readable content helpful. She loves learning about other cultures.',
     },
@@ -93,8 +90,7 @@ const UserAccountForm: React.FC<UserAccountFormProps> = ({ isLoginMode = false }
       languagePreference: 'english',
       accessibilityCategory: 'hearing',
       accessibilitySubOption: 'Hard of hearing',
-      additionalSupport: "I'm not complete deaf, I have some partial sense of sounds. Clarify unfamiliar terms, and keep it conversational style.",
-      color: '#8b5cf6',
+      additionalSupport: "I can hear some sounds. Please explain unfamiliar terms and keep the tone conversational.",
       bgColor: '#ede9fe',
       description: 'Sruti is a college-aged student from India. She is hard of hearing with some partial sense of sound, and prefers unfamiliar terms clarified in a conversational style.',
     },
@@ -108,9 +104,8 @@ const UserAccountForm: React.FC<UserAccountFormProps> = ({ isLoginMode = false }
       accessibilityCategory: 'hearing',
       accessibilitySubOption: 'Deaf',
       additionalSupport: '',
-      color: '#06b6d4',
       bgColor: '#cffafe',
-      description: 'George is an experienced professional from the U.K. He is hard of hearing and prefers information that doesn\'t rely on audio alone.',
+      description: 'George is a Deaf professional from the U.K. He prefers information that doesn\'t rely on audio alone.',
     },
   ];
 
@@ -165,13 +160,15 @@ const UserAccountForm: React.FC<UserAccountFormProps> = ({ isLoginMode = false }
       accessibilityCategory: persona.accessibilityCategory,
       accessibilitySubOption: persona.accessibilitySubOption,
       additionalSupport: persona.additionalSupport,
-      consentGiven: true, // Auto-check consent when persona is selected
+      consentGiven: false,
     });
   };
 
   // Check if all mandatory fields are filled (for login mode)
   const isFormValid = () => {
     if (isLoginMode) {
+      if (IS_DEMO_MODE) return selectedPersona !== null;
+
       const accessibilityValid = formData.accessibilityCategory !== '' &&
         (formData.accessibilityCategory === 'none' || formData.accessibilitySubOption !== '');
 
@@ -199,8 +196,7 @@ const UserAccountForm: React.FC<UserAccountFormProps> = ({ isLoginMode = false }
   }, []);
 
   useEffect(() => {
-    // Do not pre-fill the login form in the live webapp — keep it empty for the user.
-    if (!IS_DEMO_MODE && isLoginMode) return;
+    if (isLoginMode) return;
     if (user) {
       setFormData(prev => ({
         ...prev,
@@ -360,20 +356,18 @@ const UserAccountForm: React.FC<UserAccountFormProps> = ({ isLoginMode = false }
   return (
     <div className="min-h-screen bg-gray-50">
       {isLoginMode ? (
-        // Login Mode: Two-column layout with personas
         <div className="min-h-screen flex flex-col lg:flex-row">
-          {/* Left Side - Personas (demo only) */}
           {IS_DEMO_MODE && (
-          <div className="w-full lg:w-1/2 bg-gradient-to-br from-blue-50 via-indigo-50 to-blue-100 p-6 md:p-8 lg:p-10 xl:p-12 flex flex-col">
-            {/* Persona Cards - Centered */}
-            <div className="flex-1 flex items-center justify-center py-4">
-              <div className="max-w-lg w-full">
+          <main className="w-full bg-gradient-to-br from-blue-50 via-indigo-50 to-blue-100 p-5 md:p-10 flex flex-col">
+            <div className="flex-1 flex items-center justify-center">
+              <form onSubmit={handleSubmit} className="max-w-3xl w-full">
                 <div className="mb-4 md:mb-6 lg:mb-8">
                   <div className="flex items-center gap-2 mb-2 md:mb-3">
                     <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold" style={{ color: '#1e3a8a' }}>
                       SenseAble
                     </h1>
                     <button
+                      type="button"
                       onClick={() => setShowAboutModal(true)}
                       className="text-blue-600 hover:text-blue-700 transition-colors focus:outline-none"
                       aria-label="About SenseAble"
@@ -384,78 +378,56 @@ const UserAccountForm: React.FC<UserAccountFormProps> = ({ isLoginMode = false }
                       </svg>
                     </button>
                   </div>
-                  <p className="text-sm md:text-base mb-3 md:mb-4 lg:mb-6" style={{ color: '#2563eb' }}>
-                    Empowering every user with personalized accessibility
+                  <p className="mb-4 text-base leading-relaxed text-slate-700">
+                    Static walkthrough only. Each simulated profile has a fixed passage and saved rewrites.
+                    No model runs here. The example profile is stored in this browser, not sent to a server.
                   </p>
                   <h2 className="text-base md:text-lg lg:text-xl font-semibold" style={{ color: '#1e3a8a' }}>
-                    Get started with these user personas
+                    Choose a simulated reader
                   </h2>
                 </div>
                 
-                <div className="grid grid-cols-2 gap-2 md:gap-3 mb-4 md:mb-6 max-w-md">
+                <div className="grid gap-4 sm:grid-cols-2 mb-6">
                   {personas.map((persona) => (
                     <button
                       key={persona.id}
                       type="button"
                       onClick={() => handlePersonaSelect(persona)}
-                      title={persona.description}
-                      className={`bg-white rounded-lg md:rounded-xl p-2 md:p-3 lg:p-4 w-full aspect-square flex flex-col items-center justify-center transition-all duration-200 hover:shadow-lg relative group ${
+                      disabled={loading}
+                      aria-pressed={selectedPersona === persona.id}
+                      className={`bg-white rounded-xl p-5 text-left transition-shadow hover:shadow-lg focus-visible:outline-2 focus-visible:outline-indigo-700 ${
                         selectedPersona === persona.id
-                          ? 'ring-4 shadow-xl'
-                          : 'hover:scale-105'
+                          ? 'ring-2 ring-indigo-700 shadow-lg'
+                          : 'ring-1 ring-slate-200'
                       }`}
-                      style={
-                        selectedPersona === persona.id
-                          ? { borderColor: persona.color }
-                          : {}
-                      }
                     >
-                      {/* Custom Tooltip */}
-                      <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-normal w-64 z-10 shadow-lg" style={{ backgroundColor: '#1E3A8A' }}>
-                        <div className="text-center">{persona.description}</div>
-                        <div className="absolute top-full left-1/2 transform -translate-x-1/2 -mt-1">
-                          <div className="border-4 border-transparent" style={{ borderTopColor: '#1E3A8A' }}></div>
-                        </div>
-                      </div>
-                      
-                      <div
-                        className="rounded-full flex items-center justify-center mb-1 md:mb-2 transition-colors"
-                        style={{
-                          width: 'clamp(2.5rem, 5vw, 4rem)',
-                          height: 'clamp(2.5rem, 5vw, 4rem)',
-                          backgroundColor: selectedPersona === persona.id ? persona.color : persona.bgColor,
-                        }}
-                      >
-                        <svg
-                          className="w-5 h-5 md:w-6 md:h-6 lg:w-8 lg:h-8"
-                          style={{
-                            color: selectedPersona === persona.id ? '#ffffff' : persona.color,
-                          }}
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                          xmlns="http://www.w3.org/2000/svg"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                          />
-                        </svg>
-                      </div>
-                      <span className="text-sm md:text-base font-semibold text-gray-900">{persona.name}</span>
+                      <span className="flex flex-wrap items-center gap-2 text-lg font-semibold text-gray-900">
+                        {persona.name}
+                        <span className="rounded-full px-3 py-1 text-sm text-slate-800" style={{ backgroundColor: persona.bgColor }}>
+                          {persona.accessibilitySubOption}
+                        </span>
+                      </span>
+                      <span className="mt-2 block text-sm leading-relaxed text-slate-700">{persona.description}</span>
                     </button>
                   ))}
                 </div>
-              </div>
+                {error && <p role="alert" className="mb-3 text-red-800">{error}</p>}
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <button type="button" onClick={() => navigate('/')} className="font-medium text-indigo-800 underline">
+                    Back to overview
+                  </button>
+                  <Button type="submit" disabled={loading || !isFormValid()}>
+                    {loading ? 'Opening...' : selectedPersona ? `Open ${formData.name}'s example` : 'Select a reader to continue'}
+                  </Button>
+                </div>
+              </form>
             </div>
 
             {/* About Modal */}
             {showAboutModal && (
               <AboutProject isModal={true} onClose={() => setShowAboutModal(false)} />
             )}
-          </div>
+          </main>
           )}
 
           {/* Left Side - Brand panel (webapp) */}
@@ -531,6 +503,7 @@ const UserAccountForm: React.FC<UserAccountFormProps> = ({ isLoginMode = false }
           )}
 
           {/* Right Side - Form */}
+          {!IS_DEMO_MODE && (
           <div className="w-full lg:w-1/2 bg-gradient-to-br from-slate-50 to-purple-50">
             <div className="flex items-center justify-center p-4 md:p-6 lg:p-8">
               <div className="max-w-md w-full bg-white rounded-2xl shadow-xl ring-1 ring-gray-100 p-5 md:p-7 lg:p-8 my-4">
@@ -766,6 +739,7 @@ const UserAccountForm: React.FC<UserAccountFormProps> = ({ isLoginMode = false }
               </div>
             </div>
           </div>
+          )}
         </div>
       ) : (
         // Profile Edit Mode: Original centered layout

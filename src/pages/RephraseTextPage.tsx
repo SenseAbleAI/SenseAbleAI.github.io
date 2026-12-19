@@ -8,19 +8,21 @@ import RewritePane from '../components/RephraseText/RewritePane';
 import SuggestionsPanel, { SuggestionsPanelRef } from '../components/RephraseText/SuggestionsPanel';
 import TextEditor, { TextEditorRef } from '../components/RephraseText/TextEditor';
 import { useUser } from '../context/UserContext';
-import { mockAnalyzeText, mockCustomRephrase, mockGetFullRewrite, mockGetGentleRewrite, mockGetSuggestions, cleanTaggedText } from '../mocks/analyzeData';
+import { cleanTaggedText, getAllExamples, getHighlightsFromExample, getSuggestionsFromExample, mockCustomRephrase } from '../mocks/analyzeData';
 import { analyzeService } from '../services/analyzeService';
 import { IS_DEMO_MODE } from '../config';
 import { FamiliarityLevel, Suggestion, TextHighlight } from '../types';
 import { defaultColorPalette } from '../utils/colorPalettes';
-import exampleTexts from '../mocks/exampleTexts.json';
 
 const RephraseTextPage: React.FC = () => {
   const { user, preferences } = useUser();
   const navigate = useNavigate();
 
-  const [originalText, setOriginalText] = useState('');
-  const [showExamplesPopover, setShowExamplesPopover] = useState(false);
+  const example = IS_DEMO_MODE
+    ? getAllExamples().find(item => item.persona === user?.name.toLowerCase())
+    : undefined;
+  const exampleText = example ? cleanTaggedText(example.original_text) : '';
+  const [originalText, setOriginalText] = useState(exampleText);
   const [highlights, setHighlights] = useState<TextHighlight[]>([]);
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [isAnalyzed, setIsAnalyzed] = useState(false);
@@ -90,9 +92,9 @@ const RephraseTextPage: React.FC = () => {
     try {
       let analyzed: TextHighlight[];
       let newSuggestions: Suggestion[];
-      if (IS_DEMO_MODE) {
-        analyzed = mockAnalyzeText(originalText);
-        newSuggestions = mockGetSuggestions(analyzed, originalText);
+      if (example) {
+        analyzed = getHighlightsFromExample(example.id);
+        newSuggestions = getSuggestionsFromExample(example.id);
       } else {
         const res = await analyzeService.analyze(originalText, buildProfile());
         analyzed = res.highlights;
@@ -118,9 +120,9 @@ const RephraseTextPage: React.FC = () => {
     try {
       let gentle: { text: string; underlines?: Array<{ start_index: number; end_index: number }> };
       let full: { text: string; underlines?: Array<{ start_index: number; end_index: number }> };
-      if (IS_DEMO_MODE) {
-        gentle = mockGetGentleRewrite(originalText, highlights);
-        full = mockGetFullRewrite(originalText, highlights);
+      if (example) {
+        gentle = { text: example.gentle_rewrite };
+        full = { text: example.full_rewrite };
       } else {
         const res = await analyzeService.rewrite(
           originalText,
@@ -163,11 +165,17 @@ const RephraseTextPage: React.FC = () => {
   };
 
   const handleRemoveHighlight = (id: string) => {
+    const removed = highlights.find(h => h.id === id);
     setHighlights(highlights.filter(h => h.id !== id));
+    if (removed) {
+      setSuggestions(suggestions.filter(s =>
+        s.position.start !== removed.start || s.position.end !== removed.end
+      ));
+    }
   };
 
   const handleReset = () => {
-    setOriginalText('');
+    setOriginalText(exampleText);
     setHighlights([]);
     setSuggestions([]);
     setIsAnalyzed(false);
@@ -191,8 +199,7 @@ const RephraseTextPage: React.FC = () => {
     setShowRewritePane(false);
     setGentleRewrite('');
     setFullRewrite('');
-    // Keep chat enabled for further modifications
-    setActiveTab('chat');
+    setActiveTab(IS_DEMO_MODE ? 'profile' : 'chat');
   };
 
   const handleAccept = (phrase: string, replacement: string) => {
@@ -229,14 +236,10 @@ const RephraseTextPage: React.FC = () => {
   };
 
   const handleIgnore = (phrase: string) => {
-    // Find and remove the highlight
     const highlight = highlights.find(h => h.text === phrase);
     if (highlight) {
-      setHighlights(highlights.filter(h => h.id !== highlight.id));
+      handleRemoveHighlight(highlight.id);
     }
-
-    // Remove the suggestion
-    setSuggestions(suggestions.filter(s => s.phrase !== phrase));
   };
 
   const handleHighlightClick = (highlightId: string) => {
@@ -268,6 +271,17 @@ const RephraseTextPage: React.FC = () => {
     return null;
   }
 
+  if (IS_DEMO_MODE && !example) {
+    return (
+      <main className="mx-auto max-w-xl p-8">
+        <p role="alert" className="mb-4">There is no saved example for this profile.</p>
+        <Button onClick={() => navigate('/login')}>Choose a simulated reader</Button>
+      </main>
+    );
+  }
+
+  const acceptedExample = IS_DEMO_MODE && !isAnalyzed && originalText !== exampleText;
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
       <Header />
@@ -279,8 +293,8 @@ const RephraseTextPage: React.FC = () => {
             {/* Text Input/Editor */}
             <div className="bg-white rounded-xl shadow-sm ring-1 ring-gray-100 p-5">
               <div className="flex justify-between items-center mb-3">
-                <h2 className="text-lg font-semibold text-gray-900">
-                  {isAnalyzed ? 'Analyzed Text' : 'Original Text'}
+                <h2 id="passage-title" className="text-lg font-semibold text-gray-900">
+                  {isAnalyzed ? 'Analyzed Text' : acceptedExample ? 'Accepted Rewrite' : 'Original Text'}
                 </h2>
                 <div className="flex items-center gap-4">
                   {/* Text Size Slider */}
@@ -309,50 +323,20 @@ const RephraseTextPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Example Text Buttons and Note - demo (static) mode only */}
-              {!isAnalyzed && IS_DEMO_MODE && (
-                <div className="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-lg">
-                  <div className="flex items-start gap-2 mb-3">
-                    <span className="text-amber-600 text-base">⚠️</span>
-                    <p className="text-sm text-amber-800 leading-relaxed">
-                      Please use the example text provided to explore this demo. Due to internal security requirements, we're unable to host the models and resources needed for a fully interactive experience.
-                    </p>
-                  </div>
-                  <div className="flex gap-2 flex-wrap">
-                    <button
-                      onClick={() => {
-                        // Get persona from user name, default to first example (arun) if no match
-                        const personaName = user?.name?.toLowerCase();
-                        const exampleData = personaName
-                          ? exampleTexts.examples.find(e => e.persona === personaName)
-                          : null;
-
-                        // Use matched persona or default to first example
-                        const selectedExample = exampleData || exampleTexts.examples[0];
-
-                        // Remove tags for display in textarea (tags will be read back during analyze)
-                        setOriginalText(cleanTaggedText(selectedExample.original_text));
-                      }}
-                      className="px-4 py-2 text-base font-medium text-white bg-primary hover:bg-primary/90 rounded-lg transition-colors"
-                    >
-                      Example: {(() => {
-                        const personaName = user?.name?.toLowerCase();
-                        const exampleData = personaName
-                          ? exampleTexts.examples.find(e => e.persona === personaName)
-                          : null;
-                        const selectedExample = exampleData || exampleTexts.examples[0];
-                        return (selectedExample as any).title || 'Load Example';
-                      })()}
-                    </button>
-                  </div>
-                </div>
+              {IS_DEMO_MODE && (
+                <p className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm leading-relaxed text-amber-900">
+                  <strong>Static example: {user.name}.</strong> Analyze shows saved tags. Rewrite displays two
+                  precomputed versions. Changing a tag does not generate new text.
+                </p>
               )}
 
               {!isAnalyzed ? (
                 <textarea
+                  aria-labelledby="passage-title"
                   value={originalText}
+                  readOnly={IS_DEMO_MODE}
                   onChange={(e) => setOriginalText(e.target.value)}
-                  placeholder="Paste or type the text you want to analyze and rephrase..."
+                  placeholder={IS_DEMO_MODE ? undefined : 'Paste or type the text you want to analyze and rephrase...'}
                   className="w-full min-h-[300px] p-3 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none resize-none leading-relaxed"
                   style={{ fontSize: `${textSize}px` }}
                 />
@@ -376,18 +360,18 @@ const RephraseTextPage: React.FC = () => {
 
               <div className="flex justify-center mt-4">
                 <Button
-                  onClick={isAnalyzed ? handleRewrite : handleAnalyze}
+                  onClick={acceptedExample ? handleReset : isAnalyzed ? handleRewrite : handleAnalyze}
                   disabled={loading || !originalText.trim()}
                   className="px-8"
                 >
-                  {loading ? 'Processing...' : isAnalyzed ? 'Rewrite' : 'Analyze'}
+                  {loading ? 'Processing...' : acceptedExample ? 'Replay example' : isAnalyzed ? 'Rewrite' : 'Analyze'}
                 </Button>
               </div>
 
               {isAnalyzed && (
                 <div className="mt-3 p-3 bg-blue-50/70 border border-blue-100 rounded-xl">
                   <p className="text-sm text-blue-700">
-                    💡 <strong>Tip:</strong> To personalize your results, click any text to modify tags, view explanations in the Tags panel, or select Rewrite to see full rewritten versions.
+                    <strong>Tip:</strong> Inspect explanations in the Tags panel, change a familiarity tag, or select Rewrite to compare both versions.
                   </p>
                 </div>
               )}
@@ -426,18 +410,20 @@ const RephraseTextPage: React.FC = () => {
                 >
                   Tags
                 </button>
-                <button
-                  onClick={() => originalText.trim() && setActiveTab('chat')}
-                  disabled={!originalText.trim()}
-                  className={`flex-1 px-3 py-2 text-sm font-medium transition ${activeTab === 'chat'
-                    ? 'text-primary border-b-2 border-primary'
-                    : !originalText.trim()
-                      ? 'text-gray-400 cursor-not-allowed'
-                      : 'text-gray-600 hover:text-gray-800'
-                    }`}
-                >
-                  Chat
-                </button>
+                {!IS_DEMO_MODE && (
+                  <button
+                    onClick={() => originalText.trim() && setActiveTab('chat')}
+                    disabled={!originalText.trim()}
+                    className={`flex-1 px-3 py-2 text-sm font-medium transition ${activeTab === 'chat'
+                      ? 'text-primary border-b-2 border-primary'
+                      : !originalText.trim()
+                        ? 'text-gray-400 cursor-not-allowed'
+                        : 'text-gray-600 hover:text-gray-800'
+                      }`}
+                  >
+                    Chat
+                  </button>
+                )}
                 <button
                   onClick={() => setActiveTab('profile')}
                   className={`flex-1 px-3 py-2 text-sm font-medium transition ${activeTab === 'profile'
@@ -445,7 +431,7 @@ const RephraseTextPage: React.FC = () => {
                     : 'text-gray-600 hover:text-gray-800'
                     }`}
                 >
-                  Update Profile
+                  {IS_DEMO_MODE ? 'Example profile' : 'Update Profile'}
                 </button>
               </div>
             </div>
@@ -513,11 +499,17 @@ const RephraseTextPage: React.FC = () => {
 
               {activeTab === 'profile' && (
                 <div className="bg-white rounded-lg shadow p-3">
-                  <ProfileEdit />
+                  {IS_DEMO_MODE ? (
+                    <div className="space-y-2 text-sm leading-relaxed text-slate-700">
+                      <h3 className="font-semibold text-slate-900">{user.name} · {preferences?.other_preferences?.accessibilitySubOption}</h3>
+                      {preferences?.other_preferences?.additionalSupport && <p>{preferences.other_preferences.additionalSupport}</p>}
+                      <p>This is a simulated reader. Choose another example to explore a different profile and passage.</p>
+                    </div>
+                  ) : <ProfileEdit />}
                 </div>
               )}
 
-              {activeTab === 'chat' && (
+              {!IS_DEMO_MODE && activeTab === 'chat' && (
                 <div className="bg-white rounded-lg shadow p-3">
                   <h3 className="text-xs font-semibold text-gray-800 mb-3">Custom Instructions</h3>
                   <Chat

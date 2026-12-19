@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useUser } from '../../context/UserContext';
 import { useNavigate } from 'react-router-dom';
+import { IS_DEMO_MODE } from '../../config';
 import AboutProject from './AboutProject';
 
 const Header: React.FC = () => {
@@ -33,16 +34,16 @@ const Header: React.FC = () => {
                   SenseAble
                 </h1>
                 <span className="hidden text-[11px] font-medium text-gray-400 sm:block">
-                  Accessible, meaning-preserving text
+                  {IS_DEMO_MODE ? 'Static walkthrough' : 'Accessible, meaning-preserving text'}
                 </span>
               </div>
             </div>
 
             {user && (
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-1 sm:gap-3">
                 <button
                   onClick={() => setShowAboutModal(true)}
-                  className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-primary bg-blue-50 rounded-lg hover:bg-blue-100 transition"
+                  className="flex items-center gap-2 px-2 sm:px-4 py-2 text-sm font-medium text-primary bg-blue-50 rounded-lg hover:bg-blue-100 transition"
                   aria-label="About Project"
                 >
                   <svg
@@ -58,13 +59,14 @@ const Header: React.FC = () => {
                       d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                     />
                   </svg>
-                  <span>About Project</span>
+                  <span className="hidden sm:inline">About Project</span>
                 </button>
                 
                 <button
                   onClick={handleLogout}
-                  className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition"
-                  aria-label="Logout"
+                  className={`flex items-center gap-2 px-2 sm:px-4 py-2 text-sm font-medium text-white rounded-lg transition ${
+                    IS_DEMO_MODE ? 'bg-indigo-700 hover:bg-indigo-800' : 'bg-red-600 hover:bg-red-700'
+                  }`}
                 >
                   <svg
                     className="w-5 h-5"
@@ -80,7 +82,7 @@ const Header: React.FC = () => {
                       d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
                     />
                   </svg>
-                  <span>Logout</span>
+                  <span>{IS_DEMO_MODE ? 'Switch example' : 'Logout'}</span>
                 </button>
               </div>
             )}

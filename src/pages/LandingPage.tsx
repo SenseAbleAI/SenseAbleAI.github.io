@@ -1,6 +1,5 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { WEBAPP_DEMO_URL } from '../config';
 
 const LandingPage: React.FC = () => {
   const navigate = useNavigate();
@@ -14,12 +13,11 @@ const LandingPage: React.FC = () => {
         <div className="absolute bottom-0 left-1/3 h-80 w-80 rounded-full bg-indigo-500/20 blur-3xl" />
       </div>
 
-      <div className="relative z-10 mx-auto flex max-w-5xl flex-col px-6 py-14 md:py-20">
+      <main className="relative z-10 mx-auto flex max-w-5xl flex-col px-5 py-8 md:py-14">
         {/* Hero */}
         <header className="text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-medium tracking-wide text-slate-300 backdrop-blur">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            Research demo · EMNLP 2026 System Demonstrations
+            Research prototype
           </span>
           <h1 className="mt-6 bg-gradient-to-r from-sky-300 via-indigo-300 to-violet-300 bg-clip-text text-5xl font-extrabold tracking-tight text-transparent md:text-6xl">
             SenseAble
@@ -29,17 +27,23 @@ const LandingPage: React.FC = () => {
           </p>
         </header>
 
-        {/* Intro */}
-        <p className="mx-auto mt-10 max-w-2xl text-center text-base leading-relaxed text-slate-300">
-          You are looking at a <span className="font-semibold text-white">fully working, interactive demo</span>.
-          Pick how you would like to explore it:
-        </p>
+        <section aria-labelledby="walkthrough-notice" className="mx-auto mt-8 w-full max-w-4xl rounded-2xl border border-amber-300/40 bg-amber-400/10 p-5 sm:p-6">
+          <h2 id="walkthrough-notice" className="text-lg font-semibold text-amber-100">
+            Static walkthrough only. No live text generation.
+          </h2>
+          <p className="mt-2 leading-relaxed text-slate-100">
+            Our organization’s GPU policy does not allow continuous public model hosting.
+            In addition to the video, you can explore four examples prepared for simulated reader profiles.
+            The tags and rewrites are precomputed. You cannot submit your own text here.
+          </p>
+          <p className="mt-2 text-sm text-slate-300">
+            No account or personal information is required. The examples are not study participants’ records.
+          </p>
+        </section>
 
-        {/* Two options */}
-        <div className="mx-auto mt-8 grid w-full max-w-4xl gap-5 md:grid-cols-2">
-          {/* Option 1 - live app */}
+        <div className="mx-auto mt-5 grid w-full max-w-4xl gap-5 md:grid-cols-2">
           <a
-            href={WEBAPP_DEMO_URL}
+            href="https://youtu.be/3ngxP4SJuBk"
             target="_blank"
             rel="noopener noreferrer"
             className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-blue-600 to-indigo-600 p-6 shadow-lg shadow-indigo-900/30 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-indigo-800/40"
@@ -47,38 +51,27 @@ const LandingPage: React.FC = () => {
             <div className="mb-4 flex items-center justify-between">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 text-white">
                 <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7Z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M7 4v16l13-8L7 4Z" />
                 </svg>
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-xs font-medium text-white">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
-                Live &middot; real-time
+                Video &middot; 2:00
               </span>
             </div>
-            <h3 className="text-xl font-semibold text-white">Fully running app</h3>
-            <p className="mt-2 flex-1 text-sm leading-relaxed text-blue-100">
-              Type in your own text and get real, personalized rewrites &mdash; generated live on our servers.
-            </p>
-            <p className="mt-3 flex items-start gap-2 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-xs leading-relaxed text-red-800 shadow-sm ring-1 ring-red-500/20">
-              <svg className="mt-0.5 h-4 w-4 flex-shrink-0 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m0 3.75h.008M10.34 3.94l-8.06 13.97A1.5 1.5 0 0 0 3.58 21h16.84a1.5 1.5 0 0 0 1.3-2.09L13.66 3.94a1.5 1.5 0 0 0-2.62 0Z" />
-              </svg>
-              <span>
-                <span className="font-bold text-red-700">Note:</span> to keep it free and open to everyone,
-                this public version uses a lighter model with fewer tokens than the higher-capacity model we
-                use internally.
-              </span>
+            <h3 className="text-xl font-semibold text-white">See SenseAble in action</h3>
+            <p className="mt-2 flex-1 leading-relaxed text-blue-50">
+              Watch the two-minute demonstration of the research prototype.
             </p>
             <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-white">
-              Open the live app
+              Watch on YouTube (opens in a new tab)
               <svg className="h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
               </svg>
             </span>
           </a>
 
-          {/* Option 2 - demo examples */}
           <button
+            type="button"
             onClick={() => navigate('/login')}
             className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.05] p-6 text-left backdrop-blur transition-all hover:-translate-y-0.5 hover:bg-white/[0.08]"
           >
@@ -89,15 +82,15 @@ const LandingPage: React.FC = () => {
                 </svg>
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium text-slate-200">
-                Always available
+                Supplementary walkthrough
               </span>
             </div>
-            <h3 className="text-xl font-semibold text-white">App with demo examples</h3>
-            <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-300">
-              Prefer a quick look? Explore SenseAble on ready-made example texts, right in your browser &mdash; no waiting.
-            </p>
+            <span className="text-xl font-semibold text-white">Explore the saved examples</span>
+            <span className="mt-2 flex-1 leading-relaxed text-slate-300">
+              Choose a reader profile, inspect highlighted phrases, and compare gentle and full rewrites.
+            </span>
             <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-sky-300">
-              Open demo examples
+              Choose an example
               <svg className="h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
               </svg>
@@ -105,30 +98,16 @@ const LandingPage: React.FC = () => {
           </button>
         </div>
 
-        {/* Availability callout */}
-        <div className="mx-auto mt-6 flex w-full max-w-4xl items-start gap-3 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-5 py-4 text-sm text-amber-200/90">
-          <svg className="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m0 3.75h.008M10.34 3.94l-8.06 13.97A1.5 1.5 0 0 0 3.58 21h16.84a1.5 1.5 0 0 0 1.3-2.09L13.66 3.94a1.5 1.5 0 0 0-2.62 0Z" />
-          </svg>
-          <span>
-            <span className="font-semibold text-amber-100">Heads up:</span> the live app runs on our own GPU
-            servers. If it is busy or offline when you visit, just use the demo examples &mdash; they always work.
-          </span>
-        </div>
-
-        {/* Footer links */}
-        <footer className="mx-auto mt-12 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-slate-400">
-          <a href="https://github.com/SenseAbleAI/codes" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-slate-200">
-            Code
+        <footer className="mx-auto mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-slate-300">
+          <a href="https://github.com/SenseAbleAI/codes" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-white">
+            Offline reference code (MIT)
           </a>
           <span className="text-slate-700">·</span>
-          <a href="https://youtu.be/A5aEpWKBnvk" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-slate-200">
-            Demo video
+          <a href="https://github.com/SenseAbleAI/SenseAbleAI.github.io" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-white">
+            Walkthrough source (Apache 2.0)
           </a>
-          <span className="text-slate-700">·</span>
-          <span>Accessible, meaning-preserving text</span>
         </footer>
-      </div>
+      </main>
     </div>
   );
 };

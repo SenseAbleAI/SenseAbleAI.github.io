@@ -1,5 +1,6 @@
 import React from 'react';
 import flowchartImage from '../../../assets/flowchart.png';
+import { IS_DEMO_MODE } from '../../config';
 
 interface AboutProjectProps {
   isModal?: boolean;
@@ -7,7 +8,20 @@ interface AboutProjectProps {
 }
 
 const AboutProject: React.FC<AboutProjectProps> = ({ isModal = false, onClose }) => {
-  const content = (
+  const content = IS_DEMO_MODE ? (
+    <div className="space-y-4 text-base leading-relaxed text-gray-800">
+      <p>SenseAble helps readers decide which sensory and cultural expressions to keep, explain, or rephrase.</p>
+      <p>
+        <strong>Static walkthrough only.</strong> Each example uses a simulated reader and a prepared passage.
+        Select Analyze to inspect familiarity tags, then Rewrite to compare a gentle edit with a fuller rewrite.
+      </p>
+      <p>
+        You can change tags and accept a version locally. The rewrites are fixed, not regenerated.
+        Check any added details against the original. Do not rely on rewrites for safety instructions.
+      </p>
+      <p>The browser stores the example profile locally. Clear site data to remove it.</p>
+    </div>
+  ) : (
     <div className={isModal ? 'space-y-5' : 'space-y-6'}>
       {!isModal && (
         <div>

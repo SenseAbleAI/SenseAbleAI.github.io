@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import Button from '../Common/Button';
 import { useUser } from '../../context/UserContext';
+import { IS_DEMO_MODE } from '../../config';
 import { TextHighlight } from '../../types';
 
 interface RewritePaneProps {
@@ -281,7 +282,7 @@ const RewritePane: React.FC<RewritePaneProps> = ({
       </div>
 
       {/* Feedback Section */}
-      {showFeedback && (
+      {!IS_DEMO_MODE && showFeedback && (
         <div className="mb-3 p-3 bg-gray-50 border border-gray-200 rounded-lg">
           <div className="flex items-center justify-between">
             <span className="text-sm text-gray-700">Do you like this response?</span>
@@ -340,7 +341,9 @@ const RewritePane: React.FC<RewritePaneProps> = ({
 
       {/* AI Disclaimer */}
       <div className="mt-3 text-center text-sm text-gray-600">
-        This is an AI-generated response. Use with appropriate oversight.
+        {IS_DEMO_MODE
+          ? 'Saved example, not a live response. Compare with the source: rewrites can add or change details.'
+          : 'This is an AI-generated response. Use with appropriate oversight.'}
       </div>
     </div>
   );
